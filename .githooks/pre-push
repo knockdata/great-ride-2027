@@ -1,0 +1,9 @@
+#!/bin/sh
+# .githooks/pre-push: no secret leaves this computer: gitleaks reads every commit that is not on the server yet, for one that came in
+# past pre-commit (--no-verify, a merge)
+if command -v gitleaks > /dev/null; then
+	gitleaks git --log-opts="HEAD --branches --tags --not --remotes=$1" --redact --verbose --no-banner
+else
+	echo "No push: gitleaks looks for secrets first and is not here (brew install gitleaks, winget install gitleaks)"
+	exit 1
+fi

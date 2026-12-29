@@ -1,0 +1,83 @@
+/* game/drive/install_guide.jsx: upright its parts under one another, lying the recording beside the words */
+.install_guide {
+	align-items: center;
+	background: #101214;
+	color: #f1f4f6;
+	flex-grow: 1;
+	gap: 12px;
+	justify-content: safe center;
+	overflow-y: auto;
+	padding: max(var(--safe-top), 20px) max(var(--safe-right), 20px) max(var(--safe-bottom), 20px) max(var(--safe-left), 20px);
+	touch-action: pan-y;
+}
+
+.install_title {
+	font-size: 20px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.install_why {
+	color: #b9c3cc;
+	font-size: 15px;
+	text-align: center;
+}
+
+.install_how {
+	align-items: center;
+	gap: 14px;
+}
+
+.install_recording {
+	border: 1px solid #39424c;
+	border-radius: 10px;
+	height: min(50vh, 460px);
+	object-fit: contain;
+}
+
+.install_steps {
+	font-size: 16px;
+	gap: 8px;
+	line-height: 1.4;
+	list-style: decimal;
+	max-width: 420px;
+	padding-left: 24px;
+}
+
+.install_steps li {
+	display: list-item;
+}
+
+.install_buttons {
+	flex-direction: row;
+	gap: 12px;
+}
+
+.install_button {
+	background: #11151a;
+	border: 1px solid #39424c;
+	border-radius: 10px;
+	color: #c3cbd3;
+	font-size: 16px;
+	font-weight: 600;
+	height: 48px;
+	padding: 0 22px;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+.install_button_main {
+	border: 2px solid #ffb24a;
+	color: #ffb24a;
+}
+
+@media (orientation: landscape) {
+	.install_how {
+		flex-direction: row;
+		gap: 28px;
+	}
+
+	.install_recording {
+		height: 52vh;
+	}
+}

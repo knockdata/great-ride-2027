@@ -1,0 +1,14 @@
+{
+	"game": "Drive",
+	"numbers": [
+		{ "name": "movement", "label": "Camera Movement", "value": 1, "least": 0, "most": 1, "step": 0.05, "unit": "×" },
+		{ "name": "leaves_from", "label": "Trees Beside The Road Have Leaves From", "value": 4, "least": 0, "most": 8, "step": 0.5, "unit": "m" },
+		{ "name": "fine_reach", "label": "Fine Models Reach", "value": 1.6, "least": 0.5, "most": 4, "step": 0.1, "unit": "×" },
+		{ "name": "fine_ahead", "label": "Fine Models Come Ahead By", "value": 0.1, "least": 0, "most": 3, "step": 0.1, "unit": "s" },
+		{ "name": "traffic_most", "label": "Vehicles Round The Car At Most", "value": 60, "least": 0, "most": 90, "step": 5, "unit": "" },
+		{ "name": "people_most", "label": "People Round The Car At Most", "value": 60, "least": 0, "most": 90, "step": 5, "unit": "" },
+		{ "name": "riders_most", "label": "Riders At The Edge At Most", "value": 14, "least": 0, "most": 40, "step": 1, "unit": "" },
+		{ "name": "traffic_share", "label": "Traffic On The Road", "value": 1, "least": 0, "most": 2, "step": 0.1, "unit": "×" },
+		{ "name": "traffic_patience", "label": "Others Drive Round After", "value": 7, "least": 2, "most": 60, "step": 1, "unit": "s" }
+	]
+}

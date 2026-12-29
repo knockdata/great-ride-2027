@@ -1,0 +1,31 @@
+/* game/drive/app.jsx: the picture over the whole window; over it the install guide, the map or the panel */
+/* what the phone's edges cover (its camera, the home bar), for the panel's and the map's CSS too */
+:root {
+	--safe-bottom: env(safe-area-inset-bottom, 0px);
+	--safe-left: env(safe-area-inset-left, 0px);
+	--safe-right: env(safe-area-inset-right, 0px);
+	--safe-top: env(safe-area-inset-top, 0px);
+}
+
+.picture {
+	height: 100%;
+	left: 0;
+	position: absolute;
+	top: 0;
+	width: 100%;
+}
+
+.screen {
+	background: #101214;
+	height: 100%;
+	position: relative;
+	width: 100%;
+}
+
+.page {
+	bottom: 0;
+	left: 0;
+	position: absolute;
+	right: 0;
+	top: 0;
+}

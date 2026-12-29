@@ -1,0 +1,392 @@
+/* game/drive/panel.jsx: the driver's seat over the road, lying in two hands. The car's own instruments tell the speed and the gear, the
+   buttons stand under them, on the steering wheel. The sides keep clear of the camera's island and its mirror image, the bottom of the home
+   line. On a high screen (an iPad) the cards are larger and come up to where the thumbs are. */
+.panel {
+	--accent: #ffb24a;
+	--brake-wide: 65px;
+	--button: 40px;
+	--card-high: 128px;
+	--edge-bottom: max(var(--safe-bottom), 8px);
+	--edge-left: max(var(--safe-left), 16px);
+	--edge-right: max(var(--safe-right), 16px);
+	--engine: 46px;
+	--gas-wide: 56px;
+	--gears-wide: 58px;
+	--knob: 40px;
+	--pedal-bottom: max(var(--edge-bottom), calc(20vh - 104px));
+	/* the middle of the round buttons, over the panel's foot */
+	--row: calc(var(--pedal-bottom) + 23px);
+	flex-grow: 1;
+	min-height: 0;
+	overflow: hidden;
+	position: relative;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* a thumb finds the car's own stalk and the map here, in the picture */
+.picture_touch {
+	bottom: 0;
+	left: 0;
+	position: absolute;
+	right: 0;
+	top: 0;
+}
+
+.panel_icon {
+	flex-shrink: 0;
+	pointer-events: none;
+}
+
+/* what a thumb works at the sides: the two pedals, the gears */
+.card {
+	background: linear-gradient(180deg, rgba(18, 22, 28, 0.94), rgba(31, 34, 44, 0.94));
+	border: 1px solid rgba(255, 255, 255, 0.6);
+	border-radius: 16px;
+	bottom: var(--pedal-bottom);
+	height: var(--card-high);
+	position: absolute;
+}
+
+.pedal_brake {
+	--pedal: #ff6b5e;
+	left: var(--edge-left);
+	width: var(--brake-wide);
+}
+
+.pedal_gas {
+	--pedal: #5fd98a;
+	left: calc(var(--edge-left) + var(--brake-wide) + 7px);
+	width: var(--gas-wide);
+}
+
+/* the way the knob goes, from under it to the card's foot */
+.pedal_way {
+	align-items: center;
+	bottom: 8px;
+	justify-content: space-evenly;
+	left: 0;
+	pointer-events: none;
+	position: absolute;
+	right: 0;
+	top: calc(var(--knob) + 8px);
+}
+
+.pedal_chevron {
+	height: 12px;
+	justify-content: center;
+}
+
+/* what the thumb pushes down; let go it springs back */
+.pedal_knob {
+	align-items: center;
+	background: #3f4a61;
+	border: 2px solid var(--pedal);
+	border-radius: 12px;
+	gap: 7px;
+	height: var(--knob);
+	justify-content: center;
+	left: 4px;
+	position: absolute;
+	right: 4px;
+	top: 4px;
+	transition: transform 0.12s ease-out;
+}
+
+/* under a thumb it is where the thumb is, at once */
+.pedal_knob_held {
+	transition: none;
+}
+
+.pedal_ridge {
+	background: #12161c;
+	border-radius: 2px;
+	height: 3px;
+	width: 66%;
+}
+
+/* a stalk: a lever on a hub, its box what a thumb may land on. It stands right over the pedals, in reach of the same thumb, its sign on its
+   hub; a phone is low, so it is smaller there */
+.stalk {
+	bottom: calc(var(--pedal-bottom) + var(--card-high) + 4px);
+	height: 176px;
+	left: var(--edge-left);
+	position: absolute;
+	transform: scale(0.72);
+	transform-origin: 0% 100%;
+	width: 180px;
+}
+
+.stalk_header {
+	flex-direction: row;
+	gap: 4px;
+	justify-content: center;
+	left: 124px;
+	pointer-events: none;
+	position: absolute;
+	top: 89px;
+	transform: scale(0.6);
+	width: 64px;
+	z-index: 1;
+}
+
+.stalk_arm {
+	height: 44px;
+	left: 20px;
+	pointer-events: none;
+	position: absolute;
+	top: 82px;
+	transform-origin: 100% 50%;
+	transition: transform 0.1s ease-out;
+	width: 136px;
+}
+
+.stalk_rod {
+	background: linear-gradient(180deg, #3b434c, #191d22);
+	border-radius: 6px;
+	height: 20px;
+	left: 8px;
+	position: absolute;
+	right: 8px;
+	top: 12px;
+}
+
+.stalk_knob {
+	align-items: center;
+	background: linear-gradient(180deg, #6b4a1c, #3a270d);
+	border: 2px solid var(--accent);
+	border-radius: 16px;
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+	flex-direction: row;
+	gap: 7px;
+	height: 44px;
+	justify-content: center;
+	left: 0;
+	position: absolute;
+	top: 0;
+	width: 64px;
+}
+
+.stalk_ring {
+	background: rgba(0, 0, 0, 0.45);
+	border-radius: 2px;
+	height: 24px;
+	width: 3px;
+}
+
+.stalk_hub {
+	background: linear-gradient(180deg, #333b44, #14171b);
+	border: 1px solid #333b44;
+	border-radius: 50%;
+	height: 48px;
+	left: 132px;
+	pointer-events: none;
+	position: absolute;
+	top: 80px;
+	width: 48px;
+}
+
+.stalk_dot {
+	background: #46525c;
+	border-radius: 50%;
+	height: 6px;
+	pointer-events: none;
+	position: absolute;
+	width: 6px;
+}
+
+.stalk_dot_here {
+	background: var(--accent);
+}
+
+@media (min-height: 600px) {
+	.panel {
+		--brake-wide: 80px;
+		--button: 43px;
+		--card-high: 195px;
+		--engine: 50px;
+		--gas-wide: 68px;
+		--gears-wide: 72px;
+		--knob: 49px;
+	}
+
+	.panel .gear {
+		font-size: 24px;
+	}
+
+	.panel .stalk {
+		transform: none;
+	}
+
+	.panel .view_word {
+		font-size: 15px;
+	}
+}
+
+/* over the sky: the road shows through it */
+.corner_button {
+	align-items: center;
+	background: rgba(8, 11, 15, 0.3);
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	border-radius: 6px;
+	flex-direction: row;
+	gap: 6px;
+	justify-content: center;
+	position: absolute;
+}
+
+/* from where the road is seen, each tap the next */
+.view_button {
+	height: 40px;
+	left: var(--edge-left);
+	padding: 0 14px;
+	top: max(var(--safe-top), 8px);
+}
+
+.view_word {
+	color: #ffffff;
+	font-size: 13px;
+	pointer-events: none;
+}
+
+/* ends the drive: in the corner, right of the car's mirror, at the same place in every view */
+.return_button {
+	height: 36px;
+	right: max(16px, calc(var(--safe-right) - 46px));
+	top: max(var(--safe-top), 30px);
+	width: 36px;
+}
+
+/* on the steering wheel, beside the engine's: white while it is off, amber while it is on */
+.round_button {
+	align-items: center;
+	background: rgba(18, 22, 28, 0.94);
+	border: 2px solid rgba(255, 255, 255, 0.6);
+	border-radius: 50%;
+	bottom: calc(var(--row) - var(--button) / 2);
+	height: var(--button);
+	justify-content: center;
+	position: absolute;
+	width: var(--button);
+}
+
+.round_button_on {
+	border-color: var(--accent);
+}
+
+.map_switch {
+	left: calc(50% + var(--engine) / 2 + 14px);
+}
+
+.voice_button {
+	right: calc(50% + var(--engine) / 2 + 14px);
+}
+
+/* what keeps the phone from steering, over the road */
+.problem {
+	align-items: center;
+	left: 20%;
+	pointer-events: none;
+	position: absolute;
+	right: 20%;
+	top: calc(max(var(--safe-top), 12px) + 56px);
+}
+
+.problem_words {
+	background: rgba(8, 11, 15, 0.8);
+	border-radius: 10px;
+	color: #ffffff;
+	font-size: 16px;
+	font-weight: 600;
+	max-width: 100%;
+	padding: 8px 16px;
+	text-align: center;
+}
+
+/* the drive holds still: a tap anywhere goes on */
+.cover {
+	align-items: center;
+	bottom: 0;
+	justify-content: center;
+	left: 0;
+	position: absolute;
+	right: 0;
+	top: 0;
+	z-index: 2;
+}
+
+.cover_button {
+	align-items: center;
+	background: rgba(14, 17, 21, 0.85);
+	border: 1px solid #39424c;
+	border-radius: 50%;
+	height: 88px;
+	justify-content: center;
+	width: 88px;
+}
+
+/* the engine's round button */
+.engine {
+	align-items: center;
+	background: linear-gradient(180deg, #343c46, #14171c 80%);
+	border: 2px solid rgba(255, 255, 255, 0.6);
+	border-radius: 50%;
+	bottom: calc(var(--row) - var(--engine) / 2);
+	box-shadow: 0 5px 14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+	height: var(--engine);
+	justify-content: center;
+	left: calc(50% - var(--engine) / 2);
+	position: absolute;
+	width: var(--engine);
+}
+
+.engine .panel_icon {
+	transform: scale(0.8);
+}
+
+.engine_starting {
+	animation: engine_turning 0.5s ease-in-out infinite alternate;
+	border-color: var(--accent);
+}
+
+.engine_running {
+	border-color: var(--accent);
+	box-shadow: 0 0 16px rgba(255, 178, 74, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.engine_pressed {
+	background: linear-gradient(180deg, #111418 20%, #2b323a);
+}
+
+@keyframes engine_turning {
+	from {
+		box-shadow: 0 0 2px rgba(255, 178, 74, 0.2);
+	}
+	to {
+		box-shadow: 0 0 22px rgba(255, 178, 74, 0.7);
+	}
+}
+
+/* parked, backwards, forwards, as they stand in a car: a letter's whole square may be tapped */
+.gears {
+	padding: 4px;
+	right: var(--edge-right);
+	width: var(--gears-wide);
+}
+
+.gear {
+	align-items: center;
+	border: 2px solid transparent;
+	border-radius: 12px;
+	color: #8b949e;
+	flex-direction: row;
+	flex-grow: 1;
+	font-size: 20px;
+	font-weight: 600;
+	justify-content: center;
+}
+
+.gear_here {
+	border-color: var(--accent);
+	color: var(--accent);
+}

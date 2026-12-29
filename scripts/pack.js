@@ -1,0 +1,75 @@
+// scripts/pack.js: build/Great Ride 2027.app into dist/GreatRide-mac.dmg, signed with CODESIGN_IDENTITY and notarized with
+// APPLE_API_KEY when they are there (the release workflow sets them), and build/windows-<cpu> into
+// dist/GreatRide-windows-<cpu>.msix for the publisher MSIX_PUBLISHER, not signed here. After npm run apps.
+import { execSync } from "node:child_process"
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import { windowsManifest } from "./facts.js"
+
+// makeappx is in the Windows SDK; makemsix, Microsoft's open one, packs the same on a Mac or on Linux
+const KITS = "C:/Program Files (x86)/Windows Kits/10/bin"
+const MAKEMSIX = process.env.MAKEMSIX ?? path.join(os.homedir(), "toolchains/msix-packaging/bin/makemsix")
+// the subject Windows takes for a package without a signature (Add-AppxPackage -AllowUnsigned)
+const UNSIGNED = "CN=Knock Data AB, OID.2.25.311729368913984317654407730594956997722=1"
+
+process.chdir(path.dirname(import.meta.dirname))
+
+function run(command) {
+	console.log(`  ${command}`)
+	execSync(command, { stdio: "inherit" })
+}
+
+function packMac() {
+	const identity = process.env.CODESIGN_IDENTITY ?? "-"
+	const time = identity === "-" ? "" : "--timestamp"
+	run(`codesign --force --options runtime ${time} --sign "${identity}" "build/Great Ride 2027.app"`)
+	fs.rmSync("build/dmg", { recursive: true, force: true })
+	fs.mkdirSync("build/dmg", { recursive: true })
+	run(`cp -R "build/Great Ride 2027.app" build/dmg/`)
+	fs.symlinkSync("/Applications", "build/dmg/Applications")
+	run(`hdiutil create -volname "Great Ride 2027" -srcfolder build/dmg -ov -format UDZO dist/GreatRide-mac.dmg`)
+	if (process.env.APPLE_API_KEY) {
+		const { APPLE_API_KEY, APPLE_API_KEY_ID, APPLE_API_ISSUER } = process.env
+		const key = `--key "${APPLE_API_KEY}" --key-id "${APPLE_API_KEY_ID}" --issuer "${APPLE_API_ISSUER}"`
+		run(`codesign --force --timestamp --sign "${identity}" dist/GreatRide-mac.dmg`)
+		run(`xcrun notarytool submit dist/GreatRide-mac.dmg ${key} --wait`)
+		run("xcrun stapler staple dist/GreatRide-mac.dmg")
+	} else {
+		console.log("  no APPLE_API_KEY: not notarized")
+	}
+}
+
+function windowsPacker() {
+	if (process.platform === "win32") {
+		const versions = fs.readdirSync(KITS).filter((name) => fs.existsSync(`${KITS}/${name}/x64/makeappx.exe`))
+		return `"${KITS}/${versions.sort().at(-1)}/x64/makeappx.exe" pack /o /d FOLDER /p PACKAGE`
+	} else {
+		return fs.existsSync(MAKEMSIX) ? `"${MAKEMSIX}" pack -d FOLDER -p PACKAGE` : ""
+	}
+}
+
+function packWindows(name, packer) {
+	const folder = `build/${name}`
+	fs.cpSync("icon/windows", `${folder}/Assets`, { recursive: true })
+	const manifest = windowsManifest(name.replace("windows-", ""), process.env.MSIX_PUBLISHER ?? UNSIGNED)
+	fs.writeFileSync(`${folder}/AppxManifest.xml`, manifest)
+	run(packer.replace("FOLDER", folder).replace("PACKAGE", `dist/GreatRide-${name}.msix`))
+}
+
+fs.rmSync("dist", { recursive: true, force: true })
+fs.mkdirSync("dist", { recursive: true })
+if (fs.existsSync("build/Great Ride 2027.app") && process.platform === "darwin") {
+	packMac()
+} else {
+	console.log("  no Mac app here")
+}
+const packer = windowsPacker()
+for (const name of fs.readdirSync("build").filter((each) => /^windows-(x64|arm64)$/.test(each))) {
+	if (packer) {
+		packWindows(name, packer)
+	} else {
+		console.log(`  no makeappx and no makemsix here: ${name} is not packed`)
+	}
+}
+console.log(`✓ dist: ${fs.readdirSync("dist").join(", ")}`)

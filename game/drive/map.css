@@ -1,0 +1,79 @@
+/* game/drive/map.jsx: the city's map over the whole window, what to do at its foot, and before it how much of the start is there */
+.map {
+	background: #171c22;
+	flex-grow: 1;
+	min-height: 0;
+	overflow: hidden;
+	position: relative;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+.map_canvas {
+	height: 100%;
+	left: 0;
+	position: absolute;
+	top: 0;
+	touch-action: none;
+	width: 100%;
+}
+
+.map_hint {
+	background: rgba(17, 21, 26, 0.94);
+	border: 1px solid #39424c;
+	border-radius: 6px;
+	bottom: max(var(--safe-bottom), 12px);
+	color: #ffb24a;
+	font-size: 16px;
+	font-weight: 600;
+	left: 50%;
+	max-width: 80%;
+	padding: 7px 16px;
+	pointer-events: none;
+	position: absolute;
+	text-align: center;
+	transform: translateX(-50%);
+	width: max-content;
+}
+
+.map_coming {
+	align-items: center;
+	background: rgba(17, 21, 26, 0.94);
+	border: 1px solid #39424c;
+	border-radius: 10px;
+	gap: 12px;
+	left: 50%;
+	padding: 20px 28px 16px;
+	position: absolute;
+	top: 50%;
+	transform: translate(-50%, 28px);
+	width: min(420px, 70%);
+}
+
+.map_coming_place {
+	color: #f1f4f6;
+	font-size: 22px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.map_coming_way {
+	background: #39424c;
+	border-radius: 4px;
+	height: 8px;
+	overflow: hidden;
+	width: 100%;
+}
+
+.map_coming_there {
+	background: #ffb24a;
+	border-radius: 4px;
+	height: 100%;
+	transition: width 0.15s linear;
+}
+
+.map_coming_share {
+	color: #b9c3cc;
+	font-size: 14px;
+	font-variant-numeric: tabular-nums;
+}

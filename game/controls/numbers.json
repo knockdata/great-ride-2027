@@ -1,0 +1,22 @@
+{
+	"game": "Controls",
+	"numbers": [
+		{ "name": "wheel_full", "label": "Full Lock At", "value": 35, "least": 15, "most": 90, "step": 1, "unit": "°" },
+		{ "name": "tablet_full", "label": "Full Lock On A Tablet At", "value": 24, "least": 12, "most": 90, "step": 1, "unit": "°" },
+		{ "name": "wheel_dead", "label": "Wheel Dead Zone", "value": 2, "least": 0, "most": 8, "step": 0.5, "unit": "°" },
+		{ "name": "wheel_curve", "label": "Finer Near The Middle", "value": 1.3, "least": 1, "most": 3, "step": 0.1, "unit": "×" },
+		{ "name": "wheel_smooth", "label": "Wheel Smoothing", "value": 0.06, "least": 0, "most": 0.3, "step": 0.01, "unit": "s" },
+		{ "name": "turn_rate", "label": "Sudden Turn Starts At", "value": 60, "least": 20, "most": 150, "step": 5, "unit": "°/s" },
+		{ "name": "look_degrees", "label": "Head Turns After", "value": 20, "least": 8, "most": 40, "step": 1, "unit": "°" },
+		{ "name": "look_within", "label": "Turned Within", "value": 0.3, "least": 0.1, "most": 0.6, "step": 0.05, "unit": "s" },
+		{ "name": "look_seconds", "label": "Head Comes Back After", "value": 1.5, "least": 0.5, "most": 4, "step": 0.1, "unit": "s" },
+		{ "name": "calm_seconds", "label": "Wheel Held After A Sudden Turn", "value": 0.2, "least": 0, "most": 1, "step": 0.05, "unit": "s" },
+		{ "name": "rest_follow", "label": "Rest Direction Follows In", "value": 5, "least": 1, "most": 20, "step": 0.5, "unit": "s" },
+		{ "name": "pitch_dead", "label": "Up And Down Dead Zone", "value": 3, "least": 0, "most": 10, "step": 0.5, "unit": "°" },
+		{ "name": "pitch_full", "label": "Up And Down Full At", "value": 18, "least": 6, "most": 45, "step": 1, "unit": "°" },
+		{ "name": "pitch_follow", "label": "Up And Down Middle Follows In", "value": 30, "least": 5, "most": 120, "step": 5, "unit": "s" },
+		{ "name": "tap_least", "label": "Tap On The Back", "value": 0.15, "least": 0.05, "most": 1, "step": 0.05, "unit": "g" },
+		{ "name": "sharp_degrees", "label": "Sharp Turn Without A Street", "value": 90, "least": 45, "most": 180, "step": 5, "unit": "°" },
+		{ "name": "sharp_seconds", "label": "Sharp Turn Ends After", "value": 4, "least": 1, "most": 8, "step": 0.5, "unit": "s" }
+	]
+}

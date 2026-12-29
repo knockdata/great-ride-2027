@@ -1,0 +1,37 @@
+/* game/drive/page.js: words over all of the page: a phone held upright is asked to be turned, since the game is driven lying in two
+   hands (not while it is told how the game is installed); a browser that cannot draw the game says so */
+body {
+	background: #101214;
+	overflow: hidden;
+	touch-action: none;
+}
+
+body[data-notice]::after {
+	align-items: center;
+	background: #101214;
+	color: #ffffff;
+	content: attr(data-notice);
+	display: flex;
+	font: 600 20px system-ui, sans-serif;
+	inset: 0;
+	justify-content: center;
+	padding: 40px;
+	position: fixed;
+	text-align: center;
+	z-index: 100;
+}
+
+@media (orientation: portrait) and (pointer: coarse) {
+	body:not([data-notice]):not(:has(.install_guide))::after {
+		align-items: center;
+		background: #101214;
+		color: #ffffff;
+		content: attr(data-turn);
+		display: flex;
+		font: 600 20px system-ui, sans-serif;
+		inset: 0;
+		justify-content: center;
+		position: fixed;
+		z-index: 100;
+	}
+}

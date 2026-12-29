@@ -1,0 +1,48 @@
+/* the user agent sheet of runtime/ui/style.c in browser CSS (platform/web/runtime.js adds it
+   first), so the browser lays out as the native renderer does (spec-css.md) */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+/* the text at the size the page gives it, either way up: a phone's WebKit made the text of a wide block larger once
+   turned to landscape (text autosizing), 14 px drawn 24, so an ebook's Book, cut into pages at the measured size, ended a
+   page in the middle of a line (1126-3 Revise 3, the open Duo; the iPhone lying 14 px → 24 px too) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { display: flex; flex-direction: column; }
+:where(body *) { display: flex; flex-direction: column; align-items: stretch; min-width: 0; min-height: 0; margin: 0; padding: 0; }
+:where([data-text="inline"]) { display: block; }
+/* a paragraph does not shrink below its lines in a column, as natively */
+:where([data-text]) { min-height: auto; }
+:where([data-text] :is(span, a, b, strong, em, i, code, small, label, mark, sub, sup)) { display: inline; }
+:where(style, script) { display: none; }
+:root { color: #1e1e1e; background: #ffffff; font-size: 13px; line-height: 1.3; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+:where(b, strong) { font-weight: bold; }
+:where(em, i) { font-style: italic; }
+:where(code) { font-family: Menlo, monospace; }
+:where(a) { color: #0066cc; cursor: pointer; }
+:where(small) { font-size: 0.85em; }
+:where(h1) { font-size: 2em; font-weight: bold; margin: 0.67em 0; }
+:where(h2) { font-size: 1.5em; font-weight: bold; margin: 0.83em 0; }
+:where(h3) { font-size: 1.17em; font-weight: bold; margin: 1em 0; }
+:where(h4, h5, h6) { font-weight: bold; margin: 1.33em 0; }
+:where(p) { margin: 1em 0; }
+:where(ul, ol) { padding-left: 20px; list-style: none; }
+/* ruby (1108-2): the browser's own, the reading over its base text */
+:where(ruby) { display: ruby; }
+:where(rt) { display: ruby-text; font-size: 0.6em; }
+:where(button) { flex-direction: row; align-items: center; justify-content: center; padding: 4px 10px; border: 1px solid #8a8a8a; border-radius: 5px; background: #f3f3f3; cursor: pointer; user-select: none; font: inherit; color: inherit; }
+:where(button:hover) { background: #e8e8e8; }
+:where(button:active) { background: #d8d8d8; }
+:where(input, textarea) { padding: 4px 6px; border: 1px solid #8a8a8a; border-radius: 4px; background: #ffffff; cursor: text; min-width: 120px; font: inherit; color: inherit; }
+:where(input) { display: inline-block; white-space: pre; }
+:where(textarea) { display: inline-block; min-height: 60px; white-space: pre-wrap; }
+:where(input:focus, select:focus, textarea:focus) { border-color: Highlight; outline: none; }
+:where(img) { object-fit: fill; }
+
+/* lib/ui/app.web.js safe_area reads its padding */
+.safe_probe {
+	height: 0;
+	padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+	pointer-events: none;
+	position: fixed;
+	visibility: hidden;
+	width: 0;
+}

@@ -1,0 +1,7 @@
+/* a canvas without its own CSS size is as big as its width and height attributes, not as its
+   pixels (lib/ui/canvas.web.js sets --canvas-width and --canvas-height; :where adds nothing to a
+   rule's weight) */
+:where(canvas) {
+	height: var(--canvas-height);
+	width: var(--canvas-width);
+}

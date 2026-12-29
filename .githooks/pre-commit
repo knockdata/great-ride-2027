@@ -1,0 +1,9 @@
+#!/bin/sh
+# .githooks/pre-commit: no commit holds a secret (a key, a password, a certificate): gitleaks reads what is staged.
+# npm install turns the hooks on (package.json "prepare").
+if command -v gitleaks > /dev/null; then
+	gitleaks git --pre-commit --staged --redact --verbose --no-banner
+else
+	echo "No commit: gitleaks looks for secrets first and is not here (brew install gitleaks, winget install gitleaks)"
+	exit 1
+fi
