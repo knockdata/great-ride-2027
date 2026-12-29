@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<meta name="color-scheme" content="dark">
+		<meta name="theme-color" content="#101214">
+		<meta name="description" content="Drive round Stockholm on a sunny day, in the browser, on your phone, on a Mac or on Windows. Free, no account.">
+		<meta property="og:title" content="Great Ride 2027">
+		<meta property="og:description" content="Drive round Stockholm on a sunny day, in the browser or on your phone.">
+		<meta property="og:image" content="{{HOME}}pictures/ride.jpg">
+		<title>Great Ride 2027: drive round Stockholm</title>
+		<link rel="icon" href="icon.png">
+		<link rel="stylesheet" href="site.css">
+	</head>
+	<body>
+		<header>
+			<img src="icon.png" alt="" width="88" height="88">
+			<h1>Great Ride 2027</h1>
+			<p>Take a car round Stockholm on a sunny day: 11 km from the old town over the bridges, up the avenues and home along the water. Free, no account.</p>
+			<nav>
+				<a class="button main" id="play" href="play/">Play in the Browser</a>
+				<a class="button download" data-system="mac" href="{{DOWNLOAD}}/GreatRide-mac.dmg">Download for Mac</a>
+				<a class="button download" data-system="windows" href="{{DOWNLOAD}}/GreatRide-windows-x64.msix">Download for Windows</a>
+			</nav>
+			<p class="quiet" id="release">The <a href="{{REPOSITORY}}/releases/latest">latest release</a>. Also for <a href="{{DOWNLOAD}}/GreatRide-windows-arm64.msix">Windows on ARM</a>.</p>
+		</header>
+		<main>
+			<video id="ride" controls playsinline preload="none" poster="pictures/ride.jpg" width="1920" height="1080" src="ride.mp4" aria-label="Three minutes of the ride"></video>
+			<section class="pair" id="phone">
+				<div>
+					<h2>Your phone is the wheel</h2>
+					<p>Hold it sideways and tilt it to steer; the pedals lie under your thumbs. Nothing to install<span class="by_camera">: point your phone's camera at the code</span>.</p>
+					<p>To keep it, add it to your home screen. The game shows you how, and then fills the whole screen.</p>
+				</div>
+				<a class="code" href="play/"><img src="pictures/play.svg" alt="The code that opens the game on your phone" width="220" height="220"></a>
+			</section>
+			<section class="pair">
+				<div>
+					<h2>A real city, street by street</h2>
+					<p>The streets, houses and trees stand where they do in Stockholm. Start in one of seven places, follow the car's own directions or just turn where you like.</p>
+				</div>
+				<img src="pictures/driver.jpg" alt="The view from the driver's seat, with the map on the car's screen" width="1280" height="720">
+			</section>
+			<section class="pair">
+				<div>
+					<h2>See the car, too</h2>
+					<p>Change the view with one tap: from the driver's seat, on the bonnet, behind the car or high above it.</p>
+				</div>
+				<img src="pictures/behind.jpg" alt="The car seen from behind on a wide avenue" width="1280" height="720">
+			</section>
+			<section>
+				<h2>On a computer</h2>
+				<table>
+					<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Gas and brake</td></tr>
+					<tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Steer</td></tr>
+					<tr><td><kbd>V</kbd></td><td>Next view</td></tr>
+					<tr><td><kbd>Q</kbd> <kbd>E</kbd></td><td>Signal left and right</td></tr>
+					<tr><td><kbd>R</kbd></td><td>Forwards or backwards</td></tr>
+					<tr><td><kbd>Space</kbd></td><td>Pause</td></tr>
+					<tr><td><kbd>M</kbd></td><td>Back to the map</td></tr>
+				</table>
+			</section>
+			<section>
+				<h2>What it needs</h2>
+				<p>In the browser: Safari on iOS 26 or macOS 26, or a current Chrome or Edge. The Mac app needs macOS 26, the Windows app Windows 10 or 11.</p>
+			</section>
+		</main>
+		<footer class="quiet">
+			<a href="{{REPOSITORY}}">Source code</a>. The map is made from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, © OpenStreetMap contributors, and the City of Stockholm's open data.
+		</footer>
+		<script src="site.js"></script>
+	</body>
+</html>

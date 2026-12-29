@@ -1,6 +1,6 @@
 name: Site
 
-# The game on GitHub Pages, built from main once the repository is public (a private one has no Pages on the free plan), and
+# The landing page on GitHub Pages and the game under play/, built from main once the repository is public (a private one has no Pages on the free plan), and
 # built the moment it is made public. Before that, once: Settings, Pages, Source: GitHub Actions.
 on:
   push:
@@ -30,9 +30,9 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --no-audit --no-fund
-      - run: npm run build
+      - run: npm run build && npm run site
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: build/page
+          path: build/site
       - uses: actions/deploy-pages@v4
         id: deployment

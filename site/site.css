@@ -1,0 +1,158 @@
+/* site/site.css: the landing page */
+:root {
+	--accent: #ffb24a;
+	--ink: #f2f4f6;
+	--line: #343a41;
+	--paper: #101214;
+	--quiet: #a0a8b1;
+	--soft: #1a1e22;
+	color-scheme: dark;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	background: var(--paper);
+	color: var(--ink);
+	font: 17px/1.55 -apple-system, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+	margin: 0 auto;
+	max-width: 1080px;
+	padding: 56px max(24px, env(safe-area-inset-right)) 72px max(24px, env(safe-area-inset-left));
+}
+
+header {
+	margin: 0 auto;
+	max-width: 760px;
+	text-align: center;
+}
+
+header img {
+	border-radius: 20px;
+}
+
+h1 {
+	font-size: clamp(36px, 7vw, 60px);
+	letter-spacing: -0.02em;
+	line-height: 1.1;
+	margin: 14px 0;
+}
+
+h2 {
+	font-size: 28px;
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	margin: 0 0 10px;
+}
+
+a {
+	color: var(--accent);
+}
+
+nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	justify-content: center;
+	margin: 24px 0 12px;
+}
+
+.button {
+	background: var(--soft);
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	color: var(--ink);
+	padding: 10px 20px;
+	text-decoration: none;
+}
+
+.button:hover {
+	border-color: var(--quiet);
+}
+
+.button.main {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.unreleased .download,
+.on_phone .by_camera,
+.on_phone .code {
+	display: none;
+}
+
+.quiet {
+	color: var(--quiet);
+	font-size: 15px;
+}
+
+img,
+video {
+	height: auto;
+	max-width: 100%;
+	object-fit: contain;
+}
+
+video,
+.pair img {
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	display: block;
+}
+
+video {
+	background: var(--soft);
+	margin-top: 32px;
+	width: 100%;
+}
+
+section {
+	margin-top: 72px;
+}
+
+.pair {
+	align-items: center;
+	display: grid;
+	gap: 40px;
+	grid-template-columns: 1fr 1.4fr;
+}
+
+.code {
+	background: #ffffff;
+	border-radius: 10px;
+	justify-self: center;
+	padding: 10px;
+}
+
+.pair .code img {
+	border: 0;
+	border-radius: 0;
+}
+
+td {
+	padding: 5px 24px 5px 0;
+}
+
+kbd {
+	background: var(--soft);
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	display: inline-block;
+	font: inherit;
+	min-width: 32px;
+	padding: 1px 8px;
+	text-align: center;
+}
+
+footer {
+	border-top: 1px solid var(--line);
+	margin-top: 72px;
+	padding-top: 20px;
+}
+
+@media (max-width: 760px) {
+	.pair {
+		grid-template-columns: 1fr;
+	}
+}

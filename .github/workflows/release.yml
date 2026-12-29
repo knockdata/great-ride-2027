@@ -4,7 +4,7 @@ name: Release
 #   npm version 1.2.3 && git push --follow-tags
 # Started by hand it builds the same files and keeps them with the run, without a release.
 #
-# Secrets (Settings, Secrets and variables, Actions), all set by scripts/set_secrets.sh. Without them a run by hand keeps
+# Secrets (Settings, Secrets and variables, Actions): without them a run by hand keeps
 # unsigned files, and a tag's stops: a release is always signed.
 #   Mac      BUILD_CERTIFICATE_BASE64 P12_PASSWORD KEYCHAIN_PASSWORD
 #            APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_PRIVATE_KEY
