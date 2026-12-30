@@ -9,7 +9,8 @@ import path from "node:path"
 import { macInfo, windowsResources } from "./facts.js"
 
 const WINDOWS = { x64: "x86_64-windows-gnu", arm64: "aarch64-windows-gnu" }
-const WINDOWS_LIBRARIES = ["ole32", "oleaut32", "shell32", "shlwapi", "user32", "version", "advapi32", "dwmapi", "uuid"]
+const WHEEL = "native/steering_wheel/"
+const WINDOWS_LIBRARIES = ["dxguid", "ole32", "oleaut32", "shell32", "shlwapi", "user32", "version", "advapi32", "dwmapi", "uuid"]
 
 process.chdir(path.dirname(import.meta.dirname))
 
@@ -23,6 +24,15 @@ function copyPage(folder) {
 	fs.cpSync("build/page", folder, { recursive: true, filter: (file) => file !== path.join("build/page", "install") })
 }
 
+// what reads a steering wheel (native/steering_wheel), compiled for a system: its object files
+function compileWheel(compiler, system) {
+	const parts = ["steering_wheel", "steering_wheel_report", `steering_wheel_${system}`]
+	for (const part of parts) {
+		run(`${compiler} -c ${WHEEL}${part}.c -o build/${part}.o`)
+	}
+	return parts.map((part) => `build/${part}.o`).join(" ")
+}
+
 function buildMac() {
 	const app = "build/Great Ride 2027.app"
 	fs.rmSync(app, { recursive: true, force: true })
@@ -32,7 +42,9 @@ function buildMac() {
 	fs.copyFileSync("icon/icon.icns", `${app}/Contents/Resources/icon.icns`)
 	copyPage(`${app}/Contents/Resources/page`)
 	const program = `"${app}/Contents/MacOS/GreatRide"`
-	run(`/usr/bin/clang++ -std=c++17 -Os -fobjc-arc -arch arm64 -arch x86_64 -mmacosx-version-min=26.0 native/mac.mm -framework Cocoa -framework WebKit -framework UniformTypeIdentifiers -Wl,-dead_strip -o ${program}`)
+	const target = "-Os -arch arm64 -arch x86_64 -mmacosx-version-min=26.0"
+	const wheel = compileWheel(`/usr/bin/clang ${target}`, "mac")
+	run(`/usr/bin/clang++ -std=c++17 -fobjc-arc ${target} native/mac.mm ${wheel} -framework Cocoa -framework IOKit -framework WebKit -framework UniformTypeIdentifiers -Wl,-dead_strip -o ${program}`)
 	run(`strip -x ${program}`)
 	run(`codesign --force --sign - "${app}"`)
 	console.log(`✓ ${app}`)
@@ -45,7 +57,8 @@ function buildWindows() {
 		fs.rmSync(folder, { recursive: true, force: true })
 		copyPage(`${folder}/page`)
 		const libraries = WINDOWS_LIBRARIES.map((library) => `-l${library}`).join(" ")
-		run(`zig c++ -target ${target} -std=c++17 -Os -s -w -I. -Inative -Inative/webview native/windows.cc build/windows.rc -o ${folder}/GreatRide.exe -Wl,--subsystem,windows ${libraries}`)
+		const wheel = compileWheel(`zig cc -target ${target} -Os`, "windows")
+		run(`zig c++ -target ${target} -std=c++17 -Os -s -w -I. -Inative -Inative/webview native/windows.cc ${wheel} build/windows.rc -o ${folder}/GreatRide.exe -Wl,--subsystem,windows ${libraries}`)
 		console.log(`✓ ${folder}`)
 	}
 }

@@ -3,6 +3,7 @@
 #import <Cocoa/Cocoa.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <WebKit/WebKit.h>
+#include "steering_wheel/steering_wheel.h"
 
 static NSString *const SCHEME = @"great-ride";
 
@@ -31,6 +32,20 @@ static NSString *const SCHEME = @"great-ride";
 
 - (void)webView:(WKWebView *)view stopURLSchemeTask:(id<WKURLSchemeTask>)task {
 	// answered whole already
+}
+@end
+
+// the page asks for the steering wheel: [spring, push] (game/controls/steering_wheel_window.js)
+@interface SteeringWheelAnswers : NSObject <WKScriptMessageHandlerWithReply>
+@end
+
+@implementation SteeringWheelAnswers
+- (void)userContentController:(WKUserContentController *)controller didReceiveScriptMessage:(WKScriptMessage *)message
+	replyHandler:(void (^)(id, NSString *))reply {
+	NSArray *forces = [message.body isKindOfClass:NSArray.class] && [message.body count] == 2 ? message.body : @[@0, @0];
+	char answer[256];
+	steering_wheel_ask([forces[0] doubleValue], [forces[1] doubleValue], answer, sizeof(answer));
+	reply(@(answer), nil);
 }
 @end
 
@@ -69,6 +84,8 @@ static void makeMenus() {
 	makeMenus();
 	WKWebViewConfiguration *how = [[WKWebViewConfiguration alloc] init];
 	[how setURLSchemeHandler:[[PageFiles alloc] init] forURLScheme:SCHEME];
+	[how.userContentController addScriptMessageHandlerWithReply:[[SteeringWheelAnswers alloc] init] contentWorld:WKContentWorld.pageWorld
+		name:@"steering_wheel"];
 	how.mediaTypesRequiringUserActionForPlayback = WKAudiovisualMediaTypeNone;
 	WKWebView *view = [[WKWebView alloc] initWithFrame:NSZeroRect configuration:how];
 	view.underPageBackgroundColor = [NSColor colorWithSRGBRed:16 / 255.0 green:18 / 255.0 blue:20 / 255.0 alpha:1];

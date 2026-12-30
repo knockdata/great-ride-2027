@@ -1,9 +1,10 @@
 // game/drive/map.jsx — the city's map: a tap on a start begins the drive there. On the way the map closes in on that place, and a card
 // before it tells how much of what the drive needs is there.
 //
-//   <StartMap city={city} go={go} coming={coming} problem={problem} />
+//   <StartMap city={city} go={go} coming={coming} problem={problem} wheel_said={wheel_said} />
 //          city: panel_map.jsx city_of; moved and zoomed by fingers, a trackpad or a wheel; go(place): a start's pin was tapped; coming: a
-//          ref of { place, share (0 to 1) } from then on until one drives, else undefined; problem: a ref of what went wrong, or ""
+//          ref of { place, share (0 to 1) } from then on until one drives, else undefined; problem: a ref of what went wrong, or "";
+//          wheel_said: a ref of what is told about a real steering wheel, "" without one
 import "game/drive/map.css"
 import { Show, ref, computed, watch } from "lib/ui/ui.js"
 import { safe_area } from "lib/ui/app.js"
@@ -28,7 +29,7 @@ function softly(share) {
 	return share * share * (3 - 2 * share)
 }
 
-export function StartMap({ city, go, coming, problem }) {
+export function StartMap({ city, go, coming, problem, wheel_said }) {
 	const view = ref(kept_view)
 	const size = ref({ width: 874, height: 402 })
 	// the fingers on the map: pointerId → { x, y }
@@ -168,7 +169,12 @@ export function StartMap({ city, go, coming, problem }) {
 		<div class="map" name="start_map" onpointermove={move} onpointerup={(event) => release(event, false)} onpointercancel={(event) => release(event, true)}>
 			{canvas}
 			<Show when={computed(() => coming.value === undefined)}>
-				{() => <div class="map_hint" name="map_hint">{() => problem.value === "" ? translate("Tap a Start") : problem.value}</div>}
+				{() => <div class="map_foot">
+					<Show when={computed(() => wheel_said.value !== "")}>
+						{() => <div class="map_wheel" name="map_wheel">{() => wheel_said.value}</div>}
+					</Show>
+					<div class="map_hint" name="map_hint">{() => problem.value === "" ? translate("Tap a Start") : problem.value}</div>
+				</div>}
 			</Show>
 			<Show when={computed(() => coming.value !== undefined)}>
 				{() => <div class="map_coming" name="map_coming">

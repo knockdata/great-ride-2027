@@ -1,6 +1,7 @@
 // game/drive/app.jsx — a round trip through Stockholm, driven. First the map of it, all that is read before a start is tapped; then what the
 // drive needs round that start, with a card before the map that tells how far it is; the rest of the city comes while one drives.
-// A phone in both hands is the car's wheel, pedals and stalk (hands.js, panel.jsx), on a computer the keyboard is (keys.js).
+// A phone in both hands is the car's wheel, pedals and stalk (hands.js, panel.jsx), on a computer the keyboard is (keys.js), or in the Mac's
+// and the Windows app a real steering wheel (steering_wheel.js).
 //
 // The road's frame brings the game up to now before it is drawn, so the car moves with the screen's frames, in steps of STEP seconds
 // whatever its pace, the rest carried over and told to the picture (since). A page that is hidden holds the drive still.
@@ -12,6 +13,8 @@ import { all_made } from "lib/ui/gpu.js"
 import { translate } from "lib/language.js"
 import { held as hand_held, taken as hand_taken, refused, awake, knock } from "game/controls/hand.js"
 import { drive_keys } from "game/controls/keys.js"
+import { steering_wheel, steered, wheel_words } from "game/controls/steering_wheel.js"
+import { available as wheel_available } from "game/controls/steering_wheel_window.js"
 import { hands_start, hands_step } from "game/controls/hands.js"
 import { drive_start, drive_step, room_for } from "game/car/drive.js"
 import { still_turns, STILL } from "game/car/car.js"
@@ -66,6 +69,10 @@ const KNOCKS = { kerb: 0.7, tick: 0.25, tock: 0.2, start: 0.5, running: 0.4, sto
 // what the hands do on the panel and the keyboard (panel.jsx)
 const held = { gas: 0, brake: 0, signal: 0, start: 0, gear: "P" }
 const keys = drive_keys(held)
+const wheel = steering_wheel(held)
+// what the real steering wheel and its pedals say in this picture, undefined without one; and what the map says about it
+let wheel_felt
+const wheel_said = ref("")
 const sounds = drive_sounds()
 
 // how finely this device draws the city: by its memory, then by the pictures it keeps up with
@@ -322,12 +329,19 @@ function feel(car) {
 	for (const event of car.events) {
 		if (event === "bump") {
 			knock(Math.min(1, 0.4 + car.bump / 12))
+			wheel.knocked(Math.min(1, 0.4 + car.bump / 12))
 		} else if (KNOCKS[event] !== undefined) {
 			knock(KNOCKS[event])
+			if (event === "kerb") {
+				wheel.knocked(KNOCKS.kerb)
+			} else {
+				// too small for the wheel
+			}
 		} else {
 			// nothing felt
 		}
 	}
+	wheel.feels(car)
 }
 
 // the heading of the street a car stands on at this place, of its lane that goes this way; undefined off the streets
@@ -359,6 +373,16 @@ function kept_free(car) {
 	return stuck.place === undefined ? car : put_back(car, stuck.place)
 }
 
+// while the map is shown: what a player with a real steering wheel has to know
+function look_for_wheel() {
+	if (driving.value === false) {
+		wheel.rests()
+		wheel_said.value = wheel_words(wheel.product())
+	} else {
+		// each picture reads it
+	}
+}
+
 // one step of the game: what the hands say (the phone, or the keyboard where none is held), what the driver does, the car
 function step(hand) {
 	const typed = keys.step(STEP)
@@ -370,12 +394,12 @@ function step(hand) {
 		alone: true, drives: engine === "running" && gear === "D" && speed > -BACKWARDS,
 		heading, coming: heading_soon, street: filter.sharp === 0 ? undefined : street_heading(place, heading_soon),
 		weight: 1, roll: tilt.roll, pitch: tilt.pitch, yaw: tilt.yaw, roll_rate: tilt.roll_rate, pitch_rate: tilt.pitch_rate, yaw_rate: tilt.yaw_rate, aided: hand.there ? 1 : typed.aided,
-		gas: Math.max(held.gas, typed.gas), brake: Math.max(held.brake, typed.brake), signal: held.signal, start: held.start > starts_seen, gear: held.gear,
+		gas: Math.max(held.gas, typed.gas, wheel_felt?.gas ?? 0), brake: Math.max(held.brake, typed.brake, wheel_felt?.brake ?? 0), signal: held.signal, start: held.start > starts_seen, gear: held.gear,
 	}
 	starts_seen = held.start
 	const felt = hands_step(filter, raw, STEP, numbers)
 	filter = felt.filter
-	driver = felt.driver
+	driver = wheel_felt === undefined ? felt.driver : steered(felt.driver, wheel_felt, speed, numbers)
 	const car = kept_free(drive_step(state.value, driver, STEP, numbers, road, boxes_of(traffic), traffic.ways))
 	traffic_step(traffic, car, STEP, numbers)
 	state.value = car
@@ -399,7 +423,8 @@ function keep_screen() {
 
 function hear_keys() {
 	const pressed = keys.pressed()
-	if (pressed.view) {
+	const switched = wheel.pressed()
+	if (pressed.view || switched.view) {
 		next_view()
 	} else {
 		// seen as it was
@@ -413,7 +438,7 @@ function hear_keys() {
 	} else {
 		// as it was
 	}
-	if (pressed.map) {
+	if (pressed.map || switched.map) {
 		to_map()
 	} else {
 		// it drives on
@@ -425,6 +450,7 @@ function advance() {
 	const now = performance.now()
 	const passed = Math.min(LATE, (now - stepped_at) / 1000)
 	stepped_at = now
+	wheel_felt = wheel.read(passed)
 	hear_keys()
 	keep_screen()
 	if (driving.value && halted.value === false) {
@@ -523,7 +549,7 @@ function App() {
 				{() => <div class="page"><Panel held={held} state={state} to_map={to_map} map_shown={map_shown} switch_map={switch_map} guided={guided} spoken={spoken} choose_spoken={choose_spoken} view={view} next_view={next_view} halted={halted} go_on={go_on} problem={steers} /></div>}
 			</Show>
 			<Show when={computed(() => seen.value === false && city.value !== undefined)}>
-				{() => <div class="page"><StartMap city={city.value} go={go} coming={coming} problem={problem} /></div>}
+				{() => <div class="page"><StartMap city={city.value} go={go} coming={coming} problem={problem} wheel_said={wheel_said} /></div>}
 			</Show>
 		</div>
 	)
@@ -533,6 +559,11 @@ fewer_on_the_road()
 Object.assign(world, { leaves_from: numbers.leaves_from, fine_reach: numbers.fine_reach, fine_ahead: numbers.fine_ahead })
 use_world(world)
 document.addEventListener("visibilitychange", follow_visibility)
+if (wheel_available) {
+	setInterval(look_for_wheel, 500)
+} else {
+	// a browser: no wheel
+}
 mount(App)
 keep_files()
 city.value = city_of(await read_json("map.json"))
