@@ -22,6 +22,11 @@ body {
 	padding: 56px max(24px, env(safe-area-inset-right)) 72px max(24px, env(safe-area-inset-left));
 }
 
+/* the game is about to take the page's place */
+.plays body {
+	display: none;
+}
+
 header {
 	margin: 0 auto;
 	max-width: 760px;

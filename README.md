@@ -4,7 +4,7 @@ A car driven round Stockholm, in the browser: one round trip of 10.9 km on a sun
 
 [![Three minutes of the ride](site/pictures/watch.jpg)](https://knockdata.com/great-ride-2027/#ride)
 
-**[Play it](https://knockdata.com/great-ride-2027/play/)** in the browser, on a phone or a computer, or get the app:
+**[Play it](https://knockdata.com/great-ride-2027/)** in the browser, on a phone or a computer, or get the app:
 
 | The [latest release](https://github.com/knockdata/great-ride-2027/releases/latest) | [![Latest release](https://img.shields.io/github/v/release/knockdata/great-ride-2027?label=release)](https://github.com/knockdata/great-ride-2027/releases/latest) |
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -22,7 +22,7 @@ Node 24 or newer.
 npm install
 npm run dev        # the page, made again on each change
 npm run build      # the page as files: build/page
-npm run site       # after it, the landing page with the game under play/: build/site
+npm run site       # after it, the landing page and the game at one address: build/site
 npm run apps       # after it, a window with the page inside: build/Great Ride 2027.app, build/windows-x64, build/windows-arm64 (needs zig)
 npm run pack       # after it, the .dmg and the .msix: dist
 ```

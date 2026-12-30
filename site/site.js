@@ -1,5 +1,5 @@
-// site/site.js: the button for the visitor's own device stands first, and the downloads say which release they are; without a release
-// they are not shown.
+// site/site.js: where the page plays (index.html), the game in place of the landing page. Else the button for the visitor's own device
+// stands first, and the downloads say which release they are; without a release they are not shown.
 const REPOSITORY = document.querySelector("footer a").href.replace("https://github.com/", "")
 const on_phone = navigator.maxTouchPoints > 0 && matchMedia("(pointer: coarse)").matches
 const $release = document.getElementById("release")
@@ -31,5 +31,23 @@ async function show_release() {
 	}
 }
 
-put_first()
-show_release()
+async function play() {
+	const { game, style } = document.currentScript.dataset
+	document.body.replaceChildren()
+	document.getElementById("site_style").remove()
+	document.documentElement.style.background = "#101214"
+	document.title = "Great Ride 2027"
+	document.querySelector("[name=viewport]").content += ", maximum-scale=1"
+	const $style = document.createElement("link")
+	$style.rel = "stylesheet"
+	$style.href = style
+	document.head.append($style)
+	await import(new URL(game, document.baseURI).href)
+}
+
+if (plays) {
+	play()
+} else {
+	put_first()
+	show_release()
+}

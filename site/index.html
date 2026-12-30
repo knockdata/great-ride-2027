@@ -11,7 +11,13 @@
 		<meta property="og:image" content="{{HOME}}pictures/ride.jpg">
 		<title>Great Ride 2027: drive round Stockholm</title>
 		<link rel="icon" href="icon.png">
-		<link rel="stylesheet" href="site.css">
+		{{GAME_HEAD}}
+		<script>
+			// one address, two modes: the landing page in a browser, the game from the home screen or with ?play
+			const plays = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches || new URLSearchParams(location.search).has("play")
+			document.documentElement.classList.toggle("plays", plays)
+		</script>
+		<link rel="stylesheet" href="site.css" id="site_style">
 	</head>
 	<body>
 		<header>
@@ -19,7 +25,7 @@
 			<h1>Great Ride 2027</h1>
 			<p>Take a car round Stockholm on a sunny day: 11 km from the old town over the bridges, up the avenues and home along the water. Free, no account.</p>
 			<nav>
-				<a class="button main" id="play" href="play/">Play in the Browser</a>
+				<a class="button main" id="play" href="./?play">Play in the Browser</a>
 				<a class="button download" data-system="mac" href="{{DOWNLOAD}}/GreatRide-mac.dmg">Download for Mac</a>
 				<a class="button download" data-system="windows" href="{{DOWNLOAD}}/GreatRide-windows-x64.msix">Download for Windows</a>
 			</nav>
@@ -33,21 +39,21 @@
 					<p>Hold it sideways and tilt it to steer; the pedals lie under your thumbs. Nothing to install<span class="by_camera">: point your phone's camera at the code</span>.</p>
 					<p>To keep it, add it to your home screen. The game shows you how, and then fills the whole screen.</p>
 				</div>
-				<a class="code" href="play/"><img src="pictures/play.svg" alt="The code that opens the game on your phone" width="220" height="220"></a>
+				<a class="code" href="./?play"><img loading="lazy" src="pictures/play.svg" alt="The code that opens the game on your phone" width="220" height="220"></a>
 			</section>
 			<section class="pair">
 				<div>
 					<h2>A real city, street by street</h2>
 					<p>The streets, houses and trees stand where they do in Stockholm. Start in one of seven places, follow the car's own directions or just turn where you like.</p>
 				</div>
-				<img src="pictures/driver.jpg" alt="The view from the driver's seat, with the map on the car's screen" width="1280" height="720">
+				<img loading="lazy" src="pictures/driver.jpg" alt="The view from the driver's seat, with the map on the car's screen" width="1280" height="720">
 			</section>
 			<section class="pair">
 				<div>
 					<h2>See the car, too</h2>
 					<p>Change the view with one tap: from the driver's seat, on the bonnet, behind the car or high above it.</p>
 				</div>
-				<img src="pictures/behind.jpg" alt="The car seen from behind on a wide avenue" width="1280" height="720">
+				<img loading="lazy" src="pictures/behind.jpg" alt="The car seen from behind on a wide avenue" width="1280" height="720">
 			</section>
 			<section>
 				<h2>On a computer</h2>
@@ -69,6 +75,6 @@
 		<footer class="quiet">
 			<a href="{{REPOSITORY}}">Source code</a>. The map is made from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, © OpenStreetMap contributors, and the City of Stockholm's open data.
 		</footer>
-		<script src="site.js"></script>
+		<script src="site.js" data-game="{{GAME}}" data-style="{{GAME_STYLE}}"></script>
 	</body>
 </html>

@@ -90,8 +90,8 @@ self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim(
 self.addEventListener("fetch", (event) => {
 	const { method, url, mode } = event.request
 	const path = url.slice(HOME.length).split("?")[0]
-	if (method !== "GET" || url.startsWith(HOME) === false) {
-		// not the game's
+	if (method !== "GET" || url.startsWith(HOME) === false || path.endsWith(".mp4")) {
+		// not the game's; the landing page's film comes in pieces, which cannot be kept
 	} else if (KEPT.test(path)) {
 		event.respondWith(from_device(event, path))
 	} else {
