@@ -2,7 +2,7 @@
 
 A car driven round Stockholm, in the browser: one round trip of 10.9 km on a sunny day, seven places to start from. On a phone, held sideways, the phone is the wheel; on a computer the keyboard drives.
 
-[![Three minutes of the ride](site/pictures/watch.jpg)](https://knockdata.com/great-ride-2027/#ride)
+[![Two minutes of the ride](site/pictures/watch.jpg)](https://knockdata.com/great-ride-2027/#ride)
 
 **[Play it](https://knockdata.com/great-ride-2027/)** in a computer's browser or from a phone's home screen, or get the app:
 
