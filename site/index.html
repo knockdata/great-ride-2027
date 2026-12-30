@@ -13,8 +13,10 @@
 		<link rel="icon" href="icon.png">
 		{{GAME_HEAD}}
 		<script>
-			// one address, two modes: the landing page in a browser, the game from the home screen or with ?play
-			const plays = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches || new URLSearchParams(location.search).has("play")
+			// one address: the landing page in a computer's browser; the game from the home screen or with ?play; and on a phone the game's
+			// own guide to the home screen (game/drive/install_guide.jsx)
+			const on_phone = navigator.maxTouchPoints > 0 && matchMedia("(pointer: coarse)").matches
+			const plays = on_phone || navigator.standalone === true || matchMedia("(display-mode: standalone)").matches || new URLSearchParams(location.search).has("play")
 			document.documentElement.classList.toggle("plays", plays)
 		</script>
 		<link rel="stylesheet" href="site.css" id="site_style">
@@ -36,10 +38,10 @@
 			<section class="pair" id="phone">
 				<div>
 					<h2>Your phone is the wheel</h2>
-					<p>Hold it sideways and tilt it to steer; the pedals lie under your thumbs. Nothing to install<span class="by_camera">: point your phone's camera at the code</span>.</p>
-					<p>To keep it, add it to your home screen. The game shows you how, and then fills the whole screen.</p>
+					<p>Hold it sideways and tilt it to steer; the pedals lie under your thumbs.</p>
+					<p>Point your phone's camera at the code and add the game to your home screen: it shows you how, and then fills the whole screen.</p>
 				</div>
-				<a class="code" href="./?play"><img loading="lazy" src="pictures/play.svg" alt="The code that opens the game on your phone" width="220" height="220"></a>
+				<a class="code" href="./"><img loading="lazy" src="pictures/play.svg" alt="The code that opens the game on your phone" width="220" height="220"></a>
 			</section>
 			<section class="pair">
 				<div>

@@ -81,9 +81,7 @@ nav {
 	color: var(--accent);
 }
 
-.unreleased .download,
-.on_phone .by_camera,
-.on_phone .code {
+.unreleased .download {
 	display: none;
 }
 

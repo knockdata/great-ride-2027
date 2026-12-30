@@ -78,7 +78,7 @@ const world = new_world(detail)
 // the map of the city, once it is read
 const city = ref(undefined)
 // the install guide is before it
-const guiding = ref(install_way.value !== "")
+const guiding = install_way.value !== ""
 // on the way to a start: { place, share }
 const coming = ref(undefined)
 const problem = ref("")
@@ -525,10 +525,10 @@ function App() {
 			<Show when={seen}>
 				{() => <div class="page"><Panel held={held} state={state} to_map={to_map} map_shown={map_shown} switch_map={switch_map} guided={guided} spoken={spoken} choose_spoken={choose_spoken} view={view} next_view={next_view} halted={halted} go_on={go_on} problem={steers} /></div>}
 			</Show>
-			<Show when={guiding}>
-				{() => <div class="page"><InstallGuide way={install_way} play={() => { guiding.value = false }} /></div>}
+			<Show when={ref(guiding)}>
+				{() => <div class="page"><InstallGuide way={install_way} /></div>}
 			</Show>
-			<Show when={computed(() => guiding.value === false && seen.value === false && city.value !== undefined)}>
+			<Show when={computed(() => guiding === false && seen.value === false && city.value !== undefined)}>
 				{() => <div class="page"><StartMap city={city.value} go={go} coming={coming} problem={problem} /></div>}
 			</Show>
 		</div>

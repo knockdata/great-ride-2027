@@ -1,7 +1,7 @@
-// game/drive/install_guide.jsx — in a phone's browser, before the map: how the game is added to this phone's home screen, from where it has
-// the whole screen, as a recording of it with its steps in words; and a way to play at once.
+// game/drive/install_guide.jsx — in a phone's browser, in place of the game, which needs the whole screen: how the game is added to this phone's home screen, from where it has
+// that, as a recording of it with its steps in words.
 //
-//   <InstallGuide way={install_way} play={play} />    way: page.js; play(): on to the map
+//   <InstallGuide way={install_way} />    way: page.js
 import "game/drive/install_guide.css"
 import { Show, computed } from "lib/ui/ui.js"
 import { install } from "game/drive/page.js"
@@ -29,18 +29,15 @@ function Steps({ way }) {
 	)
 }
 
-export function InstallGuide({ way, play }) {
+export function InstallGuide({ way }) {
 	return (
 		<div class="install_guide" name="install_guide">
 			<div class="install_title">{translate("Add Great Ride to Your Home Screen")}</div>
 			<div class="install_why">{translate("It then opens as an app, on the whole screen.")}</div>
 			{() => way.value === "prompt" || way.value === "" ? undefined : <Steps way={way.value} />}
-			<div class="install_buttons">
-				<Show when={computed(() => way.value === "prompt")}>
-					{() => <button class="install_button install_button_main" name="install" onclick={install}>{translate("Install")}</button>}
-				</Show>
-				<button class="install_button" name="play_here" onclick={play}>{translate("Play in the Browser")}</button>
-			</div>
+			<Show when={computed(() => way.value === "prompt")}>
+				{() => <button class="install_button" name="install" onclick={install}>{translate("Install")}</button>}
+			</Show>
 		</div>
 	)
 }

@@ -4,7 +4,7 @@ A car driven round Stockholm, in the browser: one round trip of 10.9 km on a sun
 
 [![Three minutes of the ride](site/pictures/watch.jpg)](https://knockdata.com/great-ride-2027/#ride)
 
-**[Play it](https://knockdata.com/great-ride-2027/)** in the browser, on a phone or a computer, or get the app:
+**[Play it](https://knockdata.com/great-ride-2027/)** in a computer's browser or from a phone's home screen, or get the app:
 
 | The [latest release](https://github.com/knockdata/great-ride-2027/releases/latest) | [![Latest release](https://img.shields.io/github/v/release/knockdata/great-ride-2027?label=release)](https://github.com/knockdata/great-ride-2027/releases/latest) |
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

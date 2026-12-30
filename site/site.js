@@ -1,14 +1,10 @@
 // site/site.js: where the page plays (index.html), the game in place of the landing page. Else the button for the visitor's own device
 // stands first, and the downloads say which release they are; without a release they are not shown.
 const REPOSITORY = document.querySelector("footer a").href.replace("https://github.com/", "")
-const on_phone = navigator.maxTouchPoints > 0 && matchMedia("(pointer: coarse)").matches
 const $release = document.getElementById("release")
 
 function put_first() {
-	if (on_phone) {
-		document.body.classList.add("on_phone")
-		document.getElementById("play").textContent = "Play on This Phone"
-	} else if (navigator.userAgent.includes("Windows")) {
+	if (navigator.userAgent.includes("Windows")) {
 		document.querySelector("[data-system=mac]").before(document.querySelector("[data-system=windows]"))
 	} else {
 		// the Mac's download stands first already
