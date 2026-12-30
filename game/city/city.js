@@ -42,7 +42,8 @@
 // A pack's record may say "pictured" (1227-10, tools/city/mend/pictured_island.py): buildings that are a few large faces with a picture, their
 // detail in layers laid on them, each seen so many metres (pictured_draws). The far pack has the same names with their first layer
 // alone, drawn where no other pack brings them. A part may say "beyond": its model from TREE_NEAR metres on, for the trees that say so.
-// "distant": a tree's model of a few hundred triangles, from TREE_DISTANT metres on.
+// "distant": a tree's model of a few hundred triangles, from TREE_DISTANT metres on, or from
+// "distant_from" metres on, and then it is seen as far as anything: the far city's own trees.
 //
 // PIECES: what the caller has of its own there, a car's body, a coin: seen.pieces [{ kind, vertices, indices, count, model (its own
 // corners to the world, 16 numbers), shown (0 to 1), shine (0 to 1), coat, inside, air, casts, mix, second, images }]. kind:
@@ -117,6 +118,8 @@ const FINE_LEAFY = 45
 // for MAIN's always
 const TREE_NEAR = 75
 const TREE_FAR = 500
+// how far a tree is seen that says "distant_from", metres: farther than any of a city's stands
+const FARTHEST = 20000
 const TREE_DISTANT = 160
 // a letter in a world so many times its height, at least LETTER_LEAST metres and at most SEEN_MOST (city_shader.js faded). One of
 // LETTER_LARGE metres or more is on a board (over a road, over a shop): it is seen as far as the board, which would hang there empty
@@ -330,7 +333,8 @@ function forms_of(city, detail) {
 	// what a tree that has cards is from the middle distance on; undefined where no model has such a form
 	const beyond = record.parts.some((part) => part.beyond !== undefined) ? record.parts.map((part) => part.beyond ?? -1) : undefined
 	const distant = record.parts.map((part) => part.distant ?? -1)
-	return { afar, to, beyond, distant, trees: record.parts.map(is_tree) }
+	const distant_from = record.parts.map((part) => part.distant_from ?? 0)
+	return { afar, to, beyond, distant, distant_from, reaches_far: distant_from.some((metres) => metres > 0), trees: record.parts.map(is_tree) }
 }
 
 function letter_seen_to(high, detail) {
@@ -1157,10 +1161,11 @@ function fine_edges(world, city, kind, speed) {
 // the things of a square's span that stand nearer than reach go to their part's list, the others to rest (when there is one);
 // seen_to: how far each placed thing is seen, when that is told; those beyond from metres go to rest too;
 // hidden: the squares another city stands for, a thing on one of them is left out (its own square, not that of the joined square
-// it is listed in); fine_to: how far each model is drawn fine (fine_edges); trees_to: the share of TREE_NEAR and TREE_FAR that holds
-function choose_span(city, span, eye, reach, lists, rest, seen_to, from, hidden, fine_to, trees_to) {
+// it is listed in); fine_to: how far each model is drawn fine (fine_edges); trees_to: the share of TREE_NEAR and TREE_FAR that holds;
+// sight: how far a tree is seen that has a plainest form
+function choose_span(city, span, eye, reach, lists, rest, seen_to, from, hidden, fine_to, trees_to, sight) {
 	const { numbers, places } = city
-	const { afar, beyond, distant } = city.forms
+	const { afar, beyond, distant, distant_from } = city.forms
 	const trees = trees_to * trees_to
 	for (let number = span[0]; number < span[0] + span[1]; number += 1) {
 		const at = number * PLACED_NUMBERS
@@ -1173,7 +1178,13 @@ function choose_span(city, span, eye, reach, lists, rest, seen_to, from, hidden,
 		const stood_for = hidden.size > 0 && hidden.has(square_number(places[at], places[at + 2]))
 		// a tree with cards of its own
 		const tree = beyond !== undefined && numbers[at + 7] >>> 24 === 1 && away >= trees * TREE_NEAR * TREE_NEAR
-		if (tree && beyond[part] >= 0 && away < trees * TREE_FAR * TREE_FAR) {
+		// a tree of the far city: from its own metres on the plainest crown, as far as anything is seen
+		const plainest = distant_from[part] > 0 && away >= distant_from[part] * distant_from[part]
+		if (plainest && stood_for === false && away < sight * sight) {
+			lists[distant[part]].push(number)
+		} else if (distant_from[part] > 0 && plainest === false && stood_for === false) {
+			lists[part].push(number)
+		} else if (tree && beyond[part] >= 0 && away < trees * TREE_FAR * TREE_FAR) {
 			lists[beyond[part]].push(number)
 		} else if (tree) {
 			// its cards alone
@@ -1200,7 +1211,7 @@ function begin_choice(world, seen, view, kind) {
 	for (const city of world.cities.filter((one) => one.gpu !== undefined)) {
 		city.record.squares.forEach(function look_at_square(square, index) {
 			const away = box_away(square, seen.eye)
-			if (away < kind.always && (square.pane ?? square.always ?? square.near ?? square.letter ?? square.inside) !== undefined && (away < NEAR_HALF * 1.5 && kind.mirror === false || box_seen(sides, square, 4 + spare * away))) {
+			if (away < (city.forms.reaches_far ? Math.max(kind.always, Math.min(kind.sight, FARTHEST)) : kind.always) && (square.pane ?? square.always ?? square.near ?? square.letter ?? square.inside) !== undefined && (away < NEAR_HALF * 1.5 && kind.mirror === false || box_seen(sides, square, 4 + spare * away))) {
 				work.push({ city, square, index, away })
 			} else {
 				// out of sight, or nothing stands there
@@ -1226,8 +1237,8 @@ function go_on_choosing(making) {
 		const own = lists.get(city)
 		const spans = [[square.always, kind.always], [square.near, reach], [square.letter, kind.fades ? SEEN_MOST * kind.things : kind.letter], [square.inside, kind.inside]]
 		for (const [span, to] of spans) {
-			if (span !== undefined && away < to + spare) {
-				choose_span(city, span, eye, to + spare, own.parts, undefined, kind.fades && (span === square.near || span === square.letter) ? city.seen_to : undefined, 0, own.hidden, own.fine_to, trees_share(kind))
+			if (span !== undefined && (away < to + spare || span === square.always && city.forms.reaches_far)) {
+				choose_span(city, span, eye, to + spare, own.parts, undefined, kind.fades && (span === square.near || span === square.letter) ? city.seen_to : undefined, 0, own.hidden, own.fine_to, trees_share(kind), Math.min(kind.sight, FARTHEST))
 				scanned += span[1]
 			} else {
 				// none there, or too far
@@ -1235,7 +1246,7 @@ function go_on_choosing(making) {
 		}
 		if (away < kind.detailed + spare) {
 			if (square.pane !== undefined) {
-				choose_span(city, square.pane, eye, kind.detailed + spare, own.parts, own.panes, undefined, kind.fades ? kind.detailed * (1 - FADE) - spare : kind.detailed, own.hidden, own.fine_to, 1)
+				choose_span(city, square.pane, eye, kind.detailed + spare, own.parts, own.panes, undefined, kind.fades ? kind.detailed * (1 - FADE) - spare : kind.detailed, own.hidden, own.fine_to, 1, 0)
 				scanned += square.pane[1]
 			} else {
 				// no windows
@@ -1764,7 +1775,8 @@ function plants_of(city) {
 	for (const { always } of record.squares) {
 		if (always !== undefined) {
 			for (let number = always[0]; number < always[0] + always[1]; number += 1) {
-				lists[forms.afar[numbers[number * PLACED_NUMBERS + 5] >>> 16]].push(number)
+				const part = numbers[number * PLACED_NUMBERS + 5] >>> 16
+				lists[forms.distant_from[part] > 0 ? forms.distant[part] : forms.afar[part]].push(number)
 			}
 		} else {
 			// no plant there

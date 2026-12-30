@@ -9,7 +9,7 @@
 //                                      draws and let go past let_go; fetched and unpacked beside the page (unpack_worker.js), put on the
 //                                      GPU a small step a frame
 //   lower_world(world, detail)         drawn and loaded as this lower detail says from now on, the packs that are there read again one
-//                                      after the other, the far houses in their place for a moment
+//                                      after the other, each drawn as it was until its coarser form is there
 //   await fetch_file(file, told)       a file of the assets: its bytes; told(bytes, all) as they come
 //
 // world.json: [{ name, file, models (the files its models are in), bytes (all of them; the shared ones count for the first pack), low, high,
@@ -82,7 +82,7 @@ export function new_world(detail) {
 }
 
 export function open_world(world, list) {
-	world.packs = list.map((pack) => ({ ...pack, state: "away", city: undefined, drawn: undefined, kept: undefined, came: 0, away: 0, broken_at: -Infinity, too_fine: false }))
+	world.packs = list.map((pack) => ({ ...pack, state: "away", city: undefined, drawn: undefined, kept: undefined, came: 0, finer: undefined, away: 0, broken_at: -Infinity, too_fine: false }))
 }
 
 // a pack's city taken out and its memory given back
@@ -96,6 +96,17 @@ function let_go(world, pack) {
 	}
 	let_go_of_bytes(pack.kept)
 	Object.assign(pack, { city: undefined, drawn: undefined, kept: undefined, state: "away" })
+}
+
+// what an earlier, finer reading of a pack left drawn given back, once the coarser one is there or the place is far away (lower_world)
+function let_go_finer(world, pack) {
+	if (pack.finer !== undefined) {
+		leave_world(world, pack.finer.city)
+		let_go_of_bytes(pack.finer.kept)
+		pack.finer = undefined
+	} else {
+		// read once
+	}
 }
 
 function away_from_box(place, west, north, east, south) {
@@ -158,10 +169,16 @@ export function lower_world(world, detail) {
 	set_detail(world, detail)
 	for (const pack of world.packs.filter((one) => one.everywhere !== true)) {
 		if (pack.state === "readying") {
-			// not seen yet: given back at once
+			// not seen yet: given back at once; a finer one that is drawn stays
+			let_go(world, pack)
+		} else if (pack.state === "here" && pack.away < detail.load) {
+			// drawn as it is until the coarser one is read, or the far city's plain houses and trees would stand here for a moment
+			pack.finer = { city: pack.city, kept: pack.kept }
+			Object.assign(pack, { city: undefined, kept: undefined, state: "away" })
+		} else if (pack.state === "here") {
 			let_go(world, pack)
 		} else {
-			pack.too_fine = pack.state === "here" || pack.state === "reading"
+			pack.too_fine = pack.state === "reading"
 		}
 	}
 }
@@ -176,16 +193,19 @@ function step(world, metres) {
 	const reading = world.packs.some((pack) => pack.state === "reading")
 	const now = performance.now()
 	const wanted = world.packs.filter((pack) => pack.state === "away" && is_wanted(world, pack, metres) && now - pack.broken_at > AGAIN * 1000).sort((one, other) => (one.later === true) - (other.later === true) || one.away - other.away)[0]
-	const quiet = reading === false && readying === undefined
-	const here = world.packs.filter((pack) => pack.state === "here")
-	const past = here.find((pack) => pack.away > world.detail.let_go) ?? (quiet ? here.filter((pack) => pack.too_fine).sort((one, other) => other.away - one.away)[0] : undefined)
+	const past = world.packs.find((pack) => (pack.state === "here" || pack.finer !== undefined) && pack.away > world.detail.let_go)
 	if (past !== undefined) {
-		let_go(world, past)
-		past.too_fine = false
+		if (past.state === "here" || past.state === "readying") {
+			let_go(world, past)
+		} else {
+			// being read again, or waiting for it
+		}
+		let_go_finer(world, past)
 	} else if (readying !== undefined) {
 		if (ready_city(world, readying.city) === false) {
 			readying.state = "here"
 			join_world(world, readying.city)
+			let_go_finer(world, readying)
 			// the GPU has its own copy: tens of megabytes given back now
 			let_go_of_bytes(readying.drawn)
 			readying.drawn = undefined
