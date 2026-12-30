@@ -28,8 +28,6 @@ body {
 }
 
 header {
-	margin: 0 auto;
-	max-width: 760px;
 	text-align: center;
 }
 
@@ -56,9 +54,9 @@ a {
 }
 
 nav {
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
 	gap: 10px;
+	grid-template-columns: repeat(auto-fit, 250px);
 	justify-content: center;
 	margin: 24px 0 12px;
 }
@@ -72,6 +70,12 @@ nav {
 	text-decoration: none;
 }
 
+.intro {
+	margin: 32px auto 0;
+	max-width: 760px;
+	text-align: center;
+}
+
 .button:hover {
 	border-color: var(--quiet);
 }
@@ -79,10 +83,6 @@ nav {
 .button.main {
 	border-color: var(--accent);
 	color: var(--accent);
-}
-
-.unreleased .download {
-	display: none;
 }
 
 .quiet {

@@ -29,8 +29,7 @@ import { drive_sounds } from "game/drive/sounds.js"
 import { city_of } from "game/drive/panel_map.jsx"
 import { StartMap } from "game/drive/map.jsx"
 import { Panel } from "game/drive/panel.jsx"
-import { InstallGuide } from "game/drive/install_guide.jsx"
-import { on_phone, install_way, keep_files } from "game/drive/page.js"
+import { on_phone, keep_files } from "game/drive/page.js"
 import { numbers } from "game/drive/numbers.js"
 
 const COUNTRY = "Sweden"
@@ -77,8 +76,6 @@ const world = new_world(detail)
 
 // the map of the city, once it is read
 const city = ref(undefined)
-// the install guide is before it
-const guiding = install_way.value !== ""
 // on the way to a start: { place, share }
 const coming = ref(undefined)
 const problem = ref("")
@@ -525,10 +522,7 @@ function App() {
 			<Show when={seen}>
 				{() => <div class="page"><Panel held={held} state={state} to_map={to_map} map_shown={map_shown} switch_map={switch_map} guided={guided} spoken={spoken} choose_spoken={choose_spoken} view={view} next_view={next_view} halted={halted} go_on={go_on} problem={steers} /></div>}
 			</Show>
-			<Show when={ref(guiding)}>
-				{() => <div class="page"><InstallGuide way={install_way} /></div>}
-			</Show>
-			<Show when={computed(() => guiding === false && seen.value === false && city.value !== undefined)}>
+			<Show when={computed(() => seen.value === false && city.value !== undefined)}>
 				{() => <div class="page"><StartMap city={city.value} go={go} coming={coming} problem={problem} /></div>}
 			</Show>
 		</div>

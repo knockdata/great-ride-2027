@@ -19,22 +19,22 @@
 			const plays = on_phone || navigator.standalone === true || matchMedia("(display-mode: standalone)").matches || new URLSearchParams(location.search).has("play")
 			document.documentElement.classList.toggle("plays", plays)
 		</script>
-		<link rel="stylesheet" href="site.css" id="site_style">
+		<link rel="stylesheet" href="{{STYLE}}" id="site_style">
 	</head>
 	<body>
 		<header>
 			<img src="icon.png" alt="" width="88" height="88">
 			<h1>Great Ride 2027</h1>
-			<p>Take a car round Stockholm on a sunny day: 11 km from the old town over the bridges, up the avenues and home along the water. Free, no account.</p>
+			<video id="ride" controls playsinline preload="none" poster="pictures/ride.jpg" width="1920" height="1080" src="ride.mp4" aria-label="Three minutes of the ride"></video>
 			<nav>
 				<a class="button main" id="play" href="./?play">Play in the Browser</a>
 				<a class="button download" data-system="mac" href="{{DOWNLOAD}}/GreatRide-mac.dmg">Download for Mac</a>
 				<a class="button download" data-system="windows" href="{{DOWNLOAD}}/GreatRide-windows-x64.msix">Download for Windows</a>
 			</nav>
-			<p class="quiet" id="release">The <a href="{{REPOSITORY}}/releases/latest">latest release</a>. Also for <a href="{{DOWNLOAD}}/GreatRide-windows-arm64.msix">Windows on ARM</a>.</p>
+			<p class="quiet">Also for <a href="{{DOWNLOAD}}/GreatRide-windows-arm64.msix">Windows on ARM</a>.</p>
 		</header>
 		<main>
-			<video id="ride" controls playsinline preload="none" poster="pictures/ride.jpg" width="1920" height="1080" src="ride.mp4" aria-label="Three minutes of the ride"></video>
+			<p class="intro">Take a car round Stockholm on a sunny day: 11 km from the old town over the bridges, up the avenues and home along the water. Free, no account.</p>
 			<section class="pair" id="phone">
 				<div>
 					<h2>Your phone is the wheel</h2>
@@ -77,6 +77,6 @@
 		<footer class="quiet">
 			<a href="{{REPOSITORY}}">Source code</a>. The map is made from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, © OpenStreetMap contributors, and the City of Stockholm's open data.
 		</footer>
-		<script src="site.js" data-game="{{GAME}}" data-style="{{GAME_STYLE}}"></script>
+		<script src="{{SCRIPT}}" data-game="{{GAME}}" data-styles="{{GAME_STYLES}}"></script>
 	</body>
 </html>

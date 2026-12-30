@@ -1,10 +1,12 @@
 // game/drive/install_guide.jsx — in a phone's browser, in place of the game, which needs the whole screen: how the game is added to this phone's home screen, from where it has
 // that, as a recording of it with its steps in words.
 //
-//   <InstallGuide way={install_way} />    way: page.js
+//   show_install_guide()        the page is the guide from now on: nothing of the game is asked for
+import "game/drive/app.css"
 import "game/drive/install_guide.css"
 import { Show, computed } from "lib/ui/ui.js"
-import { install } from "game/drive/page.js"
+import { mount } from "lib/ui/app.js"
+import { install, install_way, keep_files } from "game/drive/page.js"
 import { translate } from "lib/language.js"
 
 const STEPS = {
@@ -29,7 +31,7 @@ function Steps({ way }) {
 	)
 }
 
-export function InstallGuide({ way }) {
+function InstallGuide({ way }) {
 	return (
 		<div class="install_guide" name="install_guide">
 			<div class="install_title">{translate("Add Great Ride to Your Home Screen")}</div>
@@ -40,4 +42,9 @@ export function InstallGuide({ way }) {
 			</Show>
 		</div>
 	)
+}
+
+export function show_install_guide() {
+	mount(() => <div class="screen"><div class="page"><InstallGuide way={install_way} /></div></div>)
+	keep_files()
 }
