@@ -33,7 +33,8 @@
 //                 place, heading (degrees clockwise from north), nose (degrees up), colours ([[red, green, blue] × 4], the body's
 //                 first), lamps: { brake, signal (-1 left, 0, 1 right: lit now), front }, number (its own) }]. One draw for each kind and
 //                 city it is lit in, one buffer a frame; lit as the city is, in the near shadow map and in the mirrors, a soft shade
-//                 under each. The model is taken from the first pack that has it: with none it is not drawn (movers_missing says which)
+//                 under each. rolled: how far its wheels have turned, radians, where the model's can (the driver's own car), in the
+//                 fourth colour's place. The model is taken from the first pack that has it: with none it is not drawn (movers_missing says which)
 //                 One who walks (a model whose name begins with "person walk") has walk too: { phase (pairs of steps walked so far,
 //                 any number: its limbs swing by it), shown (0 stands as the model does, 1 walks), size (1: 1.75 metres tall) }
 // seen.lamps: lenses over the city's own dark or lit ones, a traffic light's: [{ place, way (where it looks), radius, colour (0 to 1,
@@ -1613,6 +1614,11 @@ function movers_on_gpu(world, seen, name) {
 			}
 			data.setUint32(at + 20, ((mover.number ?? index) % 65536) * 256 + (brake ? 1 : 0) + (signal < 0 ? 2 : signal > 0 ? 4 : 0) + (front ? 8 : 0), true)
 			mover.colours.forEach((colour, slot) => colour.forEach((value, channel) => data.setUint8(at + 24 + slot * 4 + channel, value)))
+			if (mover.rolled !== undefined) {
+				data.setFloat32(at + 36, mover.rolled, true)
+			} else {
+				// its wheels stand still
+			}
 			const group = groups[groups.length - 1]
 			if (group !== undefined && group.model === model && group.lit_by === lit_by) {
 				group.count += 1

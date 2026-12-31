@@ -219,8 +219,8 @@ fn made_of(material: u32, uv: vec2f, normal: vec3f, pixel: f32) -> Made {
 			made = Made(mix(vec3f(0.050, 0.052, 0.057), vec3f(0.036, 0.037, 0.040), stripe) * (0.8 + 0.4 * mix(0.5, woven, fine)), 0.05, 0.02, normal);
 		}
 		case 6u: {
-			// a dark blue-grey paint under clear lacquer
-			made = Made(vec3f(0.030, 0.052, 0.075), 0.97, 0.05, normal);
+			// the car's blue under clear lacquer (vinge.py)
+			made = Made(vec3f(0.002, 0.181, 0.617), 0.97, 0.05, normal);
 		}
 		case 7u: {
 			made = Made(vec3f(0.012, 0.012, 0.013), 0.25, 0.03, normal);
@@ -368,7 +368,7 @@ export const OUTSIDE_SHADER = SEAT + MAPS + COLOURS + LIGHT + CORNER + MATERIALS
 			let flank = between(there.z, -0.95, 2.15 - 0.4 * abs(there.y - 0.8), 0.02) * between(there.y, 0.30, 0.955, 0.012);
 			let window = between(there.z, -0.95, 1.30 - 0.5 * max(there.y - 1.0, 0.0), 0.02) * between(there.y, 0.95, 1.33, 0.012);
 			let mirrored = round_about(vec3f(side, 0.25 + 1.6 * (there.y - 0.8), 0.6));
-			let paint = vec3f(0.030, 0.052, 0.075) * seat.air.rgb + mirrored * 0.16;
+			let paint = vec3f(0.002, 0.181, 0.617) * seat.air.rgb + mirrored * 0.16;
 			seen = mix(seen, paint * seat.sun_light.w, flank);
 			seen = mix(seen, mirrored * 0.10 * seat.sun_light.w, window);
 		}

@@ -61,8 +61,10 @@ const RIM_ACROSS = 0.369
 // the road is seen through the map: its ground covers so much of it
 const MAP_THROUGH = 0.55
 // the driver's own car as the others are drawn, in its paint
-const OWN_CAR = "traffic hatchback"
-const OWN_PAINT = [[48, 64, 77], [255, 255, 255], [255, 255, 255], [255, 255, 255]]
+const OWN_CAR = "traffic vinge"
+// it has its own colours
+const OWN_PAINT = [[255, 255, 255], [255, 255, 255], [255, 255, 255], [255, 255, 255]]
+const OWN_WHEEL = 0.36
 // the indicator stalk's own part that is seen beside the wheel, from the rim to its end, in the wheel's space (make_seat.py), metres; a thumb takes it
 // from this far beside it, points
 const STALK_SEEN = [[-0.196, 0.051, -0.056], [-0.225, 0.059, -0.052]]
@@ -354,7 +356,7 @@ function view_of(eyes, near, far) {
 // the driver's own car among the others, as traffic.js movers_of gives them
 function own_car(moment, state) {
 	return {
-		part: OWN_CAR, number: 0, place: moment.place, heading: moment.heading, nose: state.pitch, colours: OWN_PAINT,
+		part: OWN_CAR, number: 0, place: moment.place, heading: moment.heading, nose: state.pitch, colours: OWN_PAINT, rolled: gpu.rolled,
 		lamps: { brake: state.brake > 0.03, signal: state.signal_lit === true ? state.signal : 0, front: false },
 	}
 }
@@ -475,6 +477,7 @@ function drive_picture(width, height, state, shown) {
 	const passed = gpu.drawn_at === undefined ? 0 : time - gpu.drawn_at
 	const delta = passed < 0 ? 0 : passed
 	gpu.drawn_at = time
+	gpu.rolled = ((gpu.rolled ?? 0) + state.speed * delta / OWN_WHEEL) % (2 * Math.PI)
 	gpu.movement = shown.movement
 	gpu.calm = calm_step(passed < 0 ? undefined : gpu.calm, state.pitch, state.roll, moment.place[1], delta, gpu.movement)
 	const car = car_matrix(moment, gpu.calm)

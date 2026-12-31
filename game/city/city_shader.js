@@ -1631,13 +1631,30 @@ export const PIECES_CASTER = FRAME + `
 // what drives: a row of forty bytes as a placed thing's, but its size is always one, and in the size's place stand how far its
 // nose is up (radians) and, in the next number, its lamps (1 brakes, 2 left, 4 right, 8 its headlamps) under 256 times its own number
 const MOVER_PLACING = `
+// its material's number, and that with a wheel's mark over it; its axles, metres (tools/city/vehicles/cars/vinge.py)
+const ENAMEL = 30u;
+const ENAMEL_WHEEL = 286u;
+const AXLE_HIGH = 0.36;
+const AXLE_FRONT = 1.38;
+const AXLE_BACK = -1.425;
+
 fn stood(corner: u32, thing: u32) -> Stood {
 	let turn = bitcast<f32>(placed[thing + 3u]);
 	let nose = bitcast<f32>(placed[thing + 4u]);
 	let across = bitcast<f32>(part_corners[corner]) + bitcast<f32>(part_corners[corner + 1u]);
-	let up = bitcast<f32>(part_corners[corner + 2u]) + bitcast<f32>(part_corners[corner + 3u]) + bitcast<f32>(part_corners[corner + 4u]);
-	let out = bitcast<f32>(part_corners[corner + 5u]) + bitcast<f32>(part_corners[corner + 6u]);
-	let bent = unpack4x8snorm(part_corners[corner + 7u]).xyz;
+	var up = bitcast<f32>(part_corners[corner + 2u]) + bitcast<f32>(part_corners[corner + 3u]) + bitcast<f32>(part_corners[corner + 4u]);
+	var out = bitcast<f32>(part_corners[corner + 5u]) + bitcast<f32>(part_corners[corner + 6u]);
+	var bent = unpack4x8snorm(part_corners[corner + 7u]).xyz;
+	if ((part_corners[corner + 9u] & 65535u) == ENAMEL_WHEEL) {
+		// a wheel of the driver's own car, turned round its axle; how far stands in the fourth colour's place
+		let turned = bitcast<f32>(placed[thing + 9u]);
+		let axle = vec2f(AXLE_HIGH, select(AXLE_BACK, AXLE_FRONT, out > 0.0));
+		let round = mat2x2f(cos(turned), sin(turned), -sin(turned), cos(turned));
+		let rim = axle + round * (vec2f(up, out) - axle);
+		up = rim.x;
+		out = rim.y;
+		bent = vec3f(bent.x, round * bent.yz);
+	}
 	let along = way_along(turn);
 	let ahead = way_out(turn) * cos(nose) + vec3f(0.0, sin(nose), 0.0);
 	let upward = vec3f(0.0, cos(nose), 0.0) - way_out(turn) * sin(nose);
@@ -1683,6 +1700,45 @@ function exchanged(source, from, to) {
 
 const STOOD = PLACING.slice(PLACING.indexOf("fn stood("))
 
+// the driver's own car: its lacquer, glass and metal mirror the sky over a dark street. corner.extra says which surface (vinge.py SURFACES)
+const MOVER_ENAMEL = `
+	if (corner.material == ENAMEL) {
+		let gaze = normalize(corner.place - frame.eye.xyz);
+		let mirrored = reflect(gaze, normal);
+		let slant = pow(1.0 - clamp(abs(dot(gaze, normal)), 0.0, 1.0), 4.0);
+		let around = around_at(corner.place, normal);
+		let sunny = sun_share(corner.place, normal);
+		let street = light_around(around, mirrored);
+		// the horizon as a sharp line in the lacquer, a little uneven along the car
+		let over = 0.07 + 0.93 * smoothstep(-0.025, 0.04, mirrored.y - 0.13 - 0.05 * sin(11.0 * mirrored.z));
+		let seen = mix(0.11 * street, sky_at(mirrored) * 0.78 + 0.32 * street, over);
+		let strip = pow(max(0.0, 1.0 - abs(mirrored.y - 0.38 - 0.08 * mirrored.x) * 11.0), 3.0);
+		let spark = sunny * pow(max(0.0, dot(mirrored, frame.sun.xyz)), 250.0);
+		let shine = seen * (1.0 + strip * 0.8) + frame.sun_light.rgb * spark * 2.0;
+		let base = corner.color * (light_around(around, normal) * 0.65 + frame.sun_light.rgb * sunny * max(0.0, dot(normal, frame.sun.xyz)) * 0.62);
+		switch u32(corner.extra * 255.0 + 0.5) {
+			// lacquer, its bright edges, carbon
+			case 1u: { light = base * 0.66 + corner.color * (seen * 0.74 + vec3f(0.09)) + shine * (0.042 + 0.40 * slant); }
+			case 2u: { light = base * 0.64 + corner.color * 0.37 + shine * 0.12; }
+			case 3u: { light = base * 0.6 + seen * 0.021; }
+			// the glass over the cabin, metal
+			case 4u: { light = base * 0.2 + shine * (0.085 + 0.28 * slant) * vec3f(0.52, 0.74, 1.0); }
+			case 5u: { light = base * 0.35 + shine * (corner.color * 0.68 + vec3f(0.032)); }
+			// its lamps by day, the red mark
+			case 6u: { light = vec3f(2.4, 4.8, 7.5); }
+			case 7u: { light = vec3f(0.42, 0.003, 0.006); }
+			case 8u: { light = vec3f(0.98, 0.003, 0.008); }
+			// the mesh before its air intakes
+			case 9u: {
+				let at = vec2f(dot(corner.own, vec3f(corner.turn.x, 0.0, -corner.turn.y)), corner.own.y) * 57.0;
+				let grid = abs(fract(vec2f(at.x + floor(at.y) * 0.5, at.y)) - 0.5);
+				light = base * 0.25 + vec3f(0.014, 0.019, 0.023) * smoothstep(0.36, 0.49, max(grid.x, grid.y));
+			}
+			default: { light = base * 0.72; }
+		}
+	}
+`
+
 function mover_parts() {
 	const placed = exchanged(PARTS_SHADER, STOOD, MOVER_PLACING)
 	const sized = exchanged(placed, "vec2f(f32(placed[thing + 4u] & 65535u), f32(placed[thing + 4u] >> 16u)) / 2000.0", "vec2f(1.0)")
@@ -1690,7 +1746,7 @@ function mover_parts() {
 	return exchanged(numbered, "\tcorner.picture = ", `${MOVER_LAMPS}\tcorner.picture = `)
 }
 
-export const MOVERS_SHADER = mover_parts()
+export const MOVERS_SHADER = exchanged(mover_parts(), "\treturn to_screen(through_air(light, corner.place)", `${MOVER_ENAMEL}\treturn to_screen(through_air(light, corner.place)`)
 
 export const MOVERS_CASTER = exchanged(PARTS_CASTER, STOOD, MOVER_PLACING)
 
@@ -1922,7 +1978,7 @@ fn stood(corner: u32, thing: u32) -> Stood {
 }
 `
 
-export const WALKERS_SHADER = exchanged(MOVERS_SHADER, MOVER_PLACING, WALKER_PLACING)
+export const WALKERS_SHADER = exchanged(mover_parts(), MOVER_PLACING, WALKER_PLACING)
 
 export const WALKERS_CASTER = exchanged(PARTS_CASTER, STOOD, WALKER_PLACING)
 
